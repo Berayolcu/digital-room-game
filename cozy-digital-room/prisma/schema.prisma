@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id                String             @id @default(uuid())
+  email             String             @unique
+  name              String?
+  passwordHash      String
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  
+  roomCustomization RoomCustomization?
+  books             Book[]
+  musicPlates       MusicPlate[]
+  movieDVDs         MovieDVD[]
+}
+
+model RoomCustomization {
+  id         String   @id @default(uuid())
+  userId     String   @unique
+  roomLevel  Int      @default(1)
+  roomTheme  String   @default("cozy-retro")
+  updatedAt  DateTime @updatedAt
+  
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum BookStatus {
+  READING
+  COMPLETED
+  PLAN_TO_READ
+}
+
+model Book {
+  id         String      @id @default(uuid())
+  userId     String
+  title      String
+  author     String
+  coverUrl   String?
+  status     BookStatus  @default(PLAN_TO_READ)
+  rating     Int?
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+  
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  notes      BookNote[]
+}
+
+model BookNote {
+  id          String   @id @default(uuid())
+  bookId      String
+  pageNumber  Int?
+  noteContent String   @db.Text
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  book        Book     @relation(fields: [bookId], references: [id], onDelete: Cascade)
+}
+
+model MusicPlate {
+  id             String   @id @default(uuid())
+  userId         String
+  spotifyTrackId String
+  trackName      String
+  artistName     String
+  albumCoverUrl  String
+  createdAt      DateTime @default(now())
+
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model MovieDVD {
+  id           String   @id @default(uuid())
+  userId       String
+  tmdbMovieId  String
+  title        String
+  coverUrl     String?
+  userRating   Int?
+  userReview   String?  @db.Text
+  createdAt    DateTime @default(now())
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
