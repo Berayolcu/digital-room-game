@@ -85,7 +85,7 @@ export default function RoomWindow({ weather = 'night' }: { weather?: 'day' | 'n
               </motion.div>
             )}
           </AnimatePresence>
-
+          )}
           {/* Window Pane Separators (Grids) */}
           <div className="absolute top-0 bottom-0 left-1/2 -translate-x-1/2 w-[12px] bg-gradient-to-r from-[#4a3328] to-[#362218] shadow-[0_0_15px_rgba(0,0,0,0.8)] z-10" />
           <div className="absolute top-[60%] left-0 right-0 h-[12px] bg-gradient-to-b from-[#4a3328] to-[#362218] shadow-[0_0_15px_rgba(0,0,0,0.8)] z-10" />

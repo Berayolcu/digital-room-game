@@ -1,5 +1,6 @@
 'use client'
 
+import { useState, useEffect } from 'react'
 import { useRoomStore } from '@/store/useRoomStore'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Cloud, Moon, Sun, ArrowLeft } from 'lucide-react'
@@ -17,6 +18,9 @@ import LilyPot from './LilyPot'
 import Armchair from './Armchair'
 import CenterPlant from './CenterPlant'
 import TallPlant from './TallPlant'
+import Rug from './Rug'
+import WallDecor from './WallDecor'
+import CoffeeTable from './CoffeeTable'
 
 export default function MainRoom() {
   const { activeItem, setActiveItem, roomWeather, setRoomWeather, isLampOn } = useRoomStore()
@@ -24,6 +28,48 @@ export default function MainRoom() {
   // Softer, pastel aesthetic color palette
   const wallColor   = roomWeather === 'day'   ? '#f4d1db' : roomWeather === 'rainy' ? '#c8b6c0' : '#4a3f4e'
   const wallColorDk = roomWeather === 'day'   ? '#ebbcc9' : roomWeather === 'rainy' ? '#b4a1ac' : '#372d3a'
+
+  // Mouse Parallax tracking
+  const [mousePos, setMousePos] = useState({ x: 0, y: 0 })
+  useEffect(() => {
+    const handleMouseMove = (e: MouseEvent) => {
+      setMousePos({
+        x: (e.clientX / window.innerWidth) * 2 - 1,
+        y: (e.clientY / window.innerHeight) * 2 - 1
+      })
+    }
+    window.addEventListener('mousemove', handleMouseMove)
+    return () => window.removeEventListener('mousemove', handleMouseMove)
+  }, [])
+
+  // Floating Dust Particles for ambiance
+  const DustParticles = () => (
+    <div className="absolute inset-0 pointer-events-none overflow-hidden z-[100]">
+      {Array.from({ length: 40 }).map((_, i) => (
+        <motion.div
+          key={i}
+          className="absolute bg-white/30 rounded-full blur-[1px]"
+          style={{
+            width: Math.random() * 3 + 1 + 'px',
+            height: Math.random() * 3 + 1 + 'px',
+            left: Math.random() * 100 + '%',
+            top: Math.random() * 100 + '%',
+          }}
+          animate={{
+            y: [0, -100, 0],
+            x: [0, Math.random() * 50 - 25, 0],
+            opacity: [0, 0.8, 0],
+          }}
+          transition={{
+            duration: Math.random() * 10 + 10,
+            repeat: Infinity,
+            ease: "linear",
+            delay: Math.random() * 10,
+          }}
+        />
+      ))}
+    </div>
+  )
 
   return (
     <div
@@ -60,10 +106,28 @@ export default function MainRoom() {
         )}
       </AnimatePresence>
 
+      {/* Cinematic Vignette */}
+      <div className="fixed inset-0 pointer-events-none z-[150] mix-blend-overlay opacity-60" style={{ background: 'radial-gradient(circle at center, transparent 30%, rgba(0,0,0,0.8) 120%)' }} />
+
       {/* ══════════════════════════════════════
           PANORAMIC CANVAS
       ══════════════════════════════════════ */}
+      {/* 1. Fixed Perspective Root (No transforms here!) */}
       <div className="relative h-full" style={{ minWidth:'3000px', perspective: '1500px' }}>
+        
+        {/* 2. Parallax 3D Scene Rotator */}
+        <motion.div
+          animate={{
+            rotateY: mousePos.x * 2,
+            rotateX: mousePos.y * -1,
+            x: mousePos.x * -10,
+            y: mousePos.y * -5
+          }}
+          transition={{ type: "spring", stiffness: 70, damping: 30 }}
+          className="absolute inset-0"
+          style={{ transformStyle: 'preserve-3d' }}
+        >
+        <DustParticles />
         <motion.div
           animate={{ filter: activeItem ? 'blur(8px) brightness(0.6)' : 'none' }}
           transition={{ duration:0.4 }}
@@ -136,48 +200,72 @@ export default function MainRoom() {
             {/* Elegant Wood Planks */}
             <div className="absolute inset-0" style={{backgroundImage:'repeating-linear-gradient(90deg,transparent 0,transparent 119px,rgba(0,0,0,0.04) 120px)'}}/>
             <div className="absolute inset-0" style={{backgroundImage:'repeating-linear-gradient(0deg,transparent 0,transparent 31px,rgba(0,0,0,0.02) 32px)'}}/>
+            
+            {/* Rug - Now correctly placed on the floor plane */}
+            <div className="absolute" style={{top:'-10px', left:'720px', transform: 'scale(1.2)'}}>
+              <Rug />
+            </div>
+
             <div className="absolute inset-0 pointer-events-none" style={{background:'linear-gradient(to bottom,transparent,rgba(0,0,0,0.2))'}}/>
           </div>
 
           {/* ══════════════════════════════════════════
-              FURNITURE
+              FURNITURE (3D PERSPECTIVE)
           ══════════════════════════════════════════ */}
-          {/* We use bottom: 40% so they all sit exactly on the floor line. */}
-          {/* We add a drop-shadow container for each item so they cast a soft shadow on the wall/floor */}
+          {/* We use bottom: 40% so they all sit exactly on the floor line (horizon). */}
+          {/* Depth is controlled entirely by translateZ. Higher translateZ = closer to camera, lower on screen, larger size. */}
 
-          <div className="absolute z-20 drop-shadow-2xl" style={{bottom:'50%',left:'80px', transform: 'rotateY(10deg) translateZ(100px)'}}>
+          <div className="absolute z-20 drop-shadow-2xl" style={{bottom:'50%',left:'80px', transform: 'rotateY(10deg) translateZ(-50px)', transformStyle: 'preserve-3d'}}>
             <RoomWindow weather={roomWeather} />
           </div>
 
-          <div className="absolute z-20 drop-shadow-[0_15px_15px_rgba(0,0,0,0.25)]" style={{bottom:'40%',left:'440px', transform: 'scale(1.3) rotateY(15deg) translateZ(120px)', transformOrigin: 'bottom left', transformStyle: 'preserve-3d'}}>
+          {/* Bookshelf - Background (against wall) */}
+          <div className="absolute z-10 drop-shadow-[0_15px_15px_rgba(0,0,0,0.25)]" style={{bottom:'40%',left:'440px', transform: 'scale(1.3) rotateY(15deg) translateZ(10px)', transformOrigin: 'bottom left', transformStyle: 'preserve-3d'}}>
             <Bookshelf/>
           </div>
 
-          <div className="absolute z-30 drop-shadow-[0_10px_8px_rgba(0,0,0,0.2)]" style={{bottom:'40%',left:'920px', transform: 'rotateY(0deg) translateZ(20px)', transformStyle: 'preserve-3d'}}>
+          {/* Wall Decor - High up on the wall between bookshelf and vinyl player */}
+          <div className="absolute z-10" style={{bottom:'65%',left:'1000px', transform: 'rotateY(0deg) translateZ(-10px)', transformStyle: 'preserve-3d'}}>
+            <WallDecor/>
+          </div>
+
+          {/* LilyPot - Foreground (very close to camera) */}
+          <div className="absolute z-50 drop-shadow-[0_20px_20px_rgba(0,0,0,0.4)]" style={{bottom:'40%',left:'800px', transform: 'rotateY(0deg) translateZ(350px)', transformStyle: 'preserve-3d'}}>
             <LilyPot/>
           </div>
 
-          <div className="absolute z-30 drop-shadow-[0_15px_20px_rgba(0,0,0,0.25)]" style={{bottom:'40%',left:'1040px', transform: 'rotateY(-5deg) translateZ(50px)', transformStyle: 'preserve-3d'}}>
+          {/* Armchair - Mid-foreground */}
+          <div className="absolute z-40 drop-shadow-[0_20px_25px_rgba(0,0,0,0.35)]" style={{bottom:'40%',left:'950px', transform: 'rotateY(-15deg) translateZ(250px)', transformStyle: 'preserve-3d'}}>
             <Armchair/>
           </div>
 
-          <div className="absolute z-30 drop-shadow-[0_10px_15px_rgba(0,0,0,0.2)]" style={{bottom:'40%',left:'1280px', transform: 'rotateY(-10deg) translateZ(40px)', transformStyle: 'preserve-3d'}}>
+          {/* CenterPlant - Background (tucked behind the armchair) */}
+          <div className="absolute z-20 drop-shadow-[0_10px_15px_rgba(0,0,0,0.2)]" style={{bottom:'40%',left:'1180px', transform: 'rotateY(-10deg) translateZ(50px)', transformStyle: 'preserve-3d'}}>
             <CenterPlant/>
           </div>
 
-          <div className="absolute z-30 drop-shadow-[0_15px_15px_rgba(0,0,0,0.25)]" style={{bottom:'40%',left:'1540px', transform: 'rotateY(-15deg) translateZ(80px)', transformStyle: 'preserve-3d'}}>
+          {/* CoffeeTable - Placed right in front of the Armchair */}
+          <div className="absolute z-50 drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)]" style={{bottom:'40%',left:'1000px', transform: 'rotateY(-5deg) translateZ(320px)', transformStyle: 'preserve-3d'}}>
+            <CoffeeTable/>
+          </div>
+
+          {/* VinylPlayer - Midground */}
+          <div className="absolute z-30 drop-shadow-[0_15px_15px_rgba(0,0,0,0.25)]" style={{bottom:'40%',left:'1500px', transform: 'rotateY(-10deg) translateZ(120px)', transformStyle: 'preserve-3d'}}>
             <VinylPlayer/>
           </div>
 
-          <div className="absolute z-20 drop-shadow-[0_10px_15px_rgba(0,0,0,0.2)]" style={{bottom:'40%',left:'2000px', transform: 'rotateY(-18deg) translateZ(100px)', transformStyle: 'preserve-3d'}}>
+          {/* TallPlant - Mid-foreground */}
+          <div className="absolute z-40 drop-shadow-[0_15px_20px_rgba(0,0,0,0.3)]" style={{bottom:'40%',left:'1900px', transform: 'rotateY(-20deg) translateZ(250px)', transformStyle: 'preserve-3d'}}>
             <TallPlant/>
           </div>
 
-          <div className="absolute z-30 drop-shadow-[0_15px_15px_rgba(0,0,0,0.3)]" style={{bottom:'40%',left:'2300px', transform: 'rotateY(-20deg) translateZ(120px)', transformStyle: 'preserve-3d'}}>
+          {/* RetroTV - Foreground */}
+          <div className="absolute z-50 drop-shadow-[0_20px_25px_rgba(0,0,0,0.35)]" style={{bottom:'40%',left:'2250px', transform: 'rotateY(-25deg) translateZ(350px)', transformStyle: 'preserve-3d'}}>
             <RetroTV/>
           </div>
 
-          <div className="absolute z-20 drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)]" style={{bottom:'40%',left:'2750px', transform: 'rotateY(-25deg) translateZ(160px)', transformStyle: 'preserve-3d'}}>
+          {/* FloorLamp - Background (pushed far back) */}
+          <div className="absolute z-10 drop-shadow-[0_10px_10px_rgba(0,0,0,0.3)]" style={{bottom:'40%',left:'2550px', transform: 'rotateY(-10deg) translateZ(-20px)', transformStyle: 'preserve-3d'}}>
             <FloorLamp/>
           </div>
 
